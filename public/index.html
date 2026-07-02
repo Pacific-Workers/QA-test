@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Referral Intake Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6f9; color: #1f2937; }
+    header { background: #0f3a5d; color: #fff; padding: 16px 32px; }
+    header h1 { font-size: 20px; font-weight: 600; }
+    main { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    h2 { font-size: 16px; margin-bottom: 16px; color: #0f3a5d; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 12px; color: #374151; }
+    input, select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+    button { background: #0f3a5d; color: #fff; border: none; border-radius: 6px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #14507e; }
+    button:disabled { background: #9ca3af; cursor: default; }
+    #login-section { max-width: 380px; margin: 48px auto; }
+    .error { color: #b91c1c; font-size: 13px; margin-top: 10px; }
+    .zip-location { font-size: 13px; color: #4b5563; margin: -6px 0 12px; min-height: 18px; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+    th { font-size: 12px; text-transform: uppercase; color: #6b7280; }
+    .empty { color: #6b7280; text-align: center; padding: 24px; }
+    .status { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #d1fae5; color: #065f46; }
+    .status-closed { background: #e5e7eb; color: #374151; }
+    .pagination { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+    .pagination button { padding: 6px 12px; font-size: 13px; }
+    .toolbar { display: flex; justify-content: flex-end; }
+    .toolbar label { width: 180px; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #065f46; color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  </style>
+</head>
+<body>
+  <header><h1>Referral Intake Portal</h1></header>
+  <main>
+    <section id="login-section" class="card" data-testid="login-section">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label>Username
+          <input id="username" data-testid="login-username" autocomplete="username" />
+        </label>
+        <label>Password
+          <input id="password" type="password" data-testid="login-password" autocomplete="current-password" />
+        </label>
+        <button type="submit" data-testid="login-submit">Sign in</button>
+        <p id="login-error" class="error hidden" data-testid="login-error">Invalid credentials</p>
+      </form>
+    </section>
+
+    <section id="app-section" class="hidden">
+      <div class="grid">
+        <section class="card">
+          <h2>New referral</h2>
+          <form id="referral-form" data-testid="referral-form">
+            <label>Patient name
+              <input id="patient-name" data-testid="patient-name" required />
+            </label>
+            <label>Email
+              <input id="email" type="email" data-testid="email" required />
+            </label>
+            <label>Date of injury
+              <input id="date-of-injury" type="date" data-testid="date-of-injury" />
+            </label>
+            <label>Injury ZIP code
+              <input id="zip-code" data-testid="zip-code" inputmode="numeric" maxlength="5" placeholder="e.g. 90210" />
+            </label>
+            <p id="zip-location" class="zip-location" data-testid="zip-location"></p>
+            <button type="submit" data-testid="submit-referral">Create referral</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Referrals</h2>
+          <div class="toolbar">
+            <label>Status filter
+              <select id="status-filter" data-testid="status-filter">
+                <option value="">All</option>
+                <option>Pending</option>
+                <option>Approved</option>
+                <option>Closed</option>
+              </select>
+            </label>
+          </div>
+          <table data-testid="referrals-table">
+            <thead>
+              <tr><th>ID</th><th>Patient</th><th>Email</th><th>Date of injury</th><th>Status</th></tr>
+            </thead>
+            <tbody id="referrals-body"></tbody>
+          </table>
+          <div class="pagination">
+            <button id="prev-page" data-testid="prev-page">Previous</button>
+            <span id="page-label" data-testid="page-label">Page 1</span>
+            <button id="next-page" data-testid="next-page">Next</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden" data-testid="toast"></div>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
